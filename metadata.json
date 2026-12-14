@@ -1,0 +1,8 @@
+{
+  "name": "GYAAN.exe",
+  "description": "Serious topics. Unserious internet. An independent Indian digital knowledge magazine exploring politics, psychology, society, science, culture, authentic internet memes, and interactive play.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

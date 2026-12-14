@@ -1,0 +1,297 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives (Evaluation Order: Auth -> Static Validation -> Relational)
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'royabhishek793@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 120 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 3 && email.size() <= 254 && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLanguage(lang) {
+      return lang is string && lang in ['en', 'hi', 'gu', 'bn'];
+    }
+
+    function isValidDepartment(dept) {
+      return dept is string && dept in ['politics', 'mind', 'society', 'curiosity', 'meme', 'play'];
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'preferredLanguage', 'newsletterOptIn', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'preferredLanguage', 'newsletterOptIn', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && isValidLanguage(data.preferredLanguage)
+        && data.newsletterOptIn is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Bookmark
+    function isValidBookmark(data) {
+      return data.keys().hasAll(['ownerId', 'articleSlug', 'title', 'department', 'savedAt'])
+        && data.keys().hasOnly(['ownerId', 'articleSlug', 'title', 'department', 'savedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidSlug(data.articleSlug)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 220
+        && isValidDepartment(data.department)
+        && data.savedAt is timestamp;
+    }
+
+    // Validation Blueprint: QuizAttempt
+    function isValidQuizAttempt(data) {
+      return data.keys().hasAll(['ownerId', 'quizId', 'quizTitle', 'score', 'totalQuestions', 'completedAt'])
+        && data.keys().hasOnly(['ownerId', 'quizId', 'quizTitle', 'score', 'totalQuestions', 'completedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.quizId) && data.quizId.size() >= 2 && data.quizId.size() <= 80
+        && data.quizTitle is string && data.quizTitle.size() >= 2 && data.quizTitle.size() <= 160
+        && data.score is int && data.score >= 0 && data.score <= 50
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 50
+        && data.score <= data.totalQuestions
+        && data.completedAt is timestamp;
+    }
+
+    // Validation Blueprint: SvgProject
+    function isValidSvgProject(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'topic', 'svgMarkup', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'topic', 'svgMarkup', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 200
+        && data.svgMarkup is string && data.svgMarkup.size() >= 20 && data.svgMarkup.size() <= 120000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: EditorialDraft
+    function isValidEditorialDraft(data) {
+      return data.keys().hasAll(['authorId', 'authorName', 'title', 'slug', 'department', 'language', 'summary', 'body', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['authorId', 'authorName', 'title', 'slug', 'department', 'language', 'summary', 'body', 'memeSourceUrl', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.authorId)
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100
+        && data.title is string && data.title.size() >= 4 && data.title.size() <= 220
+        && isValidSlug(data.slug)
+        && isValidDepartment(data.department)
+        && isValidLanguage(data.language)
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 600
+        && data.body is string && data.body.size() >= 20 && data.body.size() <= 25000
+        && (!('memeSourceUrl' in data) || (data.memeSourceUrl is string && data.memeSourceUrl.size() <= 500))
+        && data.status is string && data.status in ['draft', 'in_review', 'published']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: NewsletterSubscriber (write-only dropbox, admin-only reads)
+    function isValidNewsletterSubscriber(data) {
+      return data.keys().hasAll(['email', 'preferredLanguage', 'source', 'subscribedAt'])
+        && data.keys().hasOnly(['email', 'preferredLanguage', 'source', 'subscribedAt'])
+        && isValidEmail(data.email)
+        && isValidLanguage(data.preferredLanguage)
+        && data.source is string && data.source in ['homepage_dispatch', 'footer', 'article']
+        && data.subscribedAt is timestamp;
+    }
+
+    // Validation Blueprint: ContactMessage (write-only dropbox, admin-only reads)
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'message', 'language', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'message', 'language', 'createdAt'])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && isValidEmail(data.email)
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 3000
+        && isValidLanguage(data.language)
+        && data.createdAt is timestamp;
+    }
+
+    // Admins collection (read-only lookup for self or admin)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Reader Profiles (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'newsletterOptIn', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'newsletterOptIn', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Subcollection: Bookmarks (Master Gate checks parent /users/{userId})
+      match /bookmarks/{bookmarkId} {
+        allow get: if isValidId(userId) && isValidId(bookmarkId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isOwner(userId)
+          && isValidBookmark(incoming())
+          && incoming().savedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(bookmarkId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Subcollection: Quiz Attempts (Master Gate checks parent /users/{userId})
+      match /quizAttempts/{attemptId} {
+        allow get: if isValidId(userId) && isValidId(attemptId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && isOwner(userId)
+          && isValidQuizAttempt(incoming())
+          && incoming().completedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(attemptId) && (isOwner(userId) || isAdmin());
+      }
+
+      // Subcollection: Editable SVG Projects (Master Gate checks parent /users/{userId})
+      match /svgProjects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(projectId)
+          && isOwner(userId)
+          && isValidSvgProject(incoming())
+          && incoming().ownerId == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(projectId)
+          && isValidSvgProject(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'topic', 'svgMarkup', 'updatedAt'])) ||
+            (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'topic', 'svgMarkup', 'updatedAt']))
+          );
+        allow delete: if isVerified() && isValidId(userId) && isValidId(projectId) && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Editorial CMS Drafts
+    match /editorialDrafts/{draftId} {
+      allow get: if isValidId(draftId) && (
+        existing().status == 'published' ||
+        (isSignedIn() && existing().authorId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if (
+        resource.data.status == 'published' ||
+        (isSignedIn() && resource.data.authorId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow create: if isVerified()
+        && isValidId(draftId)
+        && isValidEditorialDraft(incoming())
+        && incoming().authorId == request.auth.uid
+        && (incoming().status == 'draft' || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(draftId)
+        && isValidEditorialDraft(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Admin can edit or publish/unpublish
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'slug', 'department', 'language', 'summary', 'body', 'memeSourceUrl', 'status', 'updatedAt'])) ||
+          // Tier 2: Author can edit own non-published draft and submit for review (terminal state 'published' locked)
+          (existing().authorId == request.auth.uid
+            && existing().status != 'published'
+            && incoming().status in ['draft', 'in_review']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'slug', 'department', 'language', 'summary', 'body', 'memeSourceUrl', 'status', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(draftId) && (
+        (existing().authorId == request.auth.uid && existing().status != 'published') ||
+        isAdmin()
+      );
+    }
+
+    // Sunday Dispatch Newsletter Subscribers (write-only dropbox for guests & readers; PII strictly admin-only)
+    match /newsletterSubscribers/{subscriberId} {
+      allow get: if isValidId(subscriberId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId)
+        && isValidNewsletterSubscriber(incoming())
+        && incoming().subscribedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(subscriberId) && isAdmin();
+    }
+
+    // Editorial Desk Contact Messages (write-only dropbox for pitches & corrections; PII strictly admin-only)
+    match /contactMessages/{messageId} {
+      allow get: if isValidId(messageId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(messageId) && isAdmin();
+    }
+  }
+}

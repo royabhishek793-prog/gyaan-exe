@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private reader profile and preferences for GYAAN.exe",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi", "gu", "bn"] },
+        "newsletterOptIn": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "preferredLanguage", "newsletterOptIn", "createdAt", "updatedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved article in a reader's personal GYAAN.exe reading list",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "articleSlug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 220 },
+        "department": { "type": "string", "enum": ["politics", "mind", "society", "curiosity", "meme", "play"] },
+        "savedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "articleSlug", "title", "department", "savedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Completed PLAY.exe quiz attempt score record",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizId": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "quizTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "quizId", "quizTitle", "score", "totalQuestions", "completedAt"]
+    },
+    "SvgProject": {
+      "title": "SvgProject",
+      "description": "Saved editable layered SVG editorial diagram project",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "topic": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "svgMarkup": { "type": "string", "minLength": 20, "maxLength": 120000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "topic", "svgMarkup", "createdAt", "updatedAt"]
+    },
+    "EditorialDraft": {
+      "title": "EditorialDraft",
+      "description": "Editorial CMS article draft with meme attribution metadata",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 4, "maxLength": 220 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "department": { "type": "string", "enum": ["politics", "mind", "society", "curiosity", "meme", "play"] },
+        "language": { "type": "string", "enum": ["en", "hi", "gu", "bn"] },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "body": { "type": "string", "minLength": 20, "maxLength": 25000 },
+        "memeSourceUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["draft", "in_review", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "title", "slug", "department", "language", "summary", "body", "status", "createdAt", "updatedAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Write-only Sunday Dispatch newsletter signup record (admin-readable only)",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi", "gu", "bn"] },
+        "source": { "type": "string", "enum": ["homepage_dispatch", "footer", "article"] },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "preferredLanguage", "source", "subscribedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Write-only editorial desk contact pitch or correction note (admin-readable only)",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "language": { "type": "string", "enum": ["en", "hi", "gu", "bn"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "language", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private reader profile and newsletter/language preferences"
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Reader's saved GYAAN.exe articles"
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Reader's completed PLAY.exe quiz scores"
+    },
+    "/users/{userId}/svgProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/SvgProject" },
+      "description": "Reader's saved editable layered SVG editorial diagrams"
+    },
+    "/editorialDrafts/{draftId}": {
+      "schema": { "$ref": "#/entities/EditorialDraft" },
+      "description": "Editorial CMS Desk article drafts and meme provenance entries"
+    },
+    "/newsletterSubscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Sunday Dispatch guest and reader newsletter signups (write-only create, admin-only read/delete)"
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Editorial desk contact pitches and correction notes (write-only create, admin-only read/delete)"
+    }
+  }
+}

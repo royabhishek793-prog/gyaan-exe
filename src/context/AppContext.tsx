@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   collection,
@@ -16,8 +16,10 @@ import {
 import {
   auth,
   db,
+  formatAuthError,
   logFirestoreError,
   OperationType,
+  resolveRedirectSignIn,
   signInWithGoogle,
   signOutUser,
 } from '../firebase';
@@ -42,6 +44,7 @@ interface AppNotice {
 interface AppContextValue {
   user: User | null;
   authReady: boolean;
+  authLoading: boolean;
   authError: string | null;
   clearAuthError: () => void;
   appNotice: AppNotice | null;
@@ -105,9 +108,11 @@ function readLocalJson<T>(key: string, fallback: T): T {
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [appNotice, setAppNotice] = useState<AppNotice | null>(null);
   const [publishedDrafts, setPublishedDrafts] = useState<EditorialDraftRecord[]>([]);
+  const profileSyncPromiseRef = useRef<Promise<void> | null>(null);
 
   const clearAuthError = useCallback(() => setAuthError(null), []);
   const clearNotice = useCallback(() => setAppNotice(null), []);
@@ -388,11 +393,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    void resolveRedirectSignIn().catch((err) => {
+      setAuthError(formatAuthError(err));
+    });
+
     const unsub = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setAuthReady(true);
       if (firebaseUser) {
-        void (async () => {
+        const syncTask = (async () => {
           try {
             await ensureUserProfile(firebaseUser, language);
             await loadUserFirestoreData(firebaseUser.uid);
@@ -400,6 +409,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             console.error('Failed syncing reader data:', err);
           }
         })();
+        profileSyncPromiseRef.current = syncTask;
+      } else {
+        profileSyncPromiseRef.current = null;
       }
     });
     return unsub;
@@ -407,14 +419,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [ensureUserProfile, loadUserFirestoreData]);
 
   const signIn = useCallback(async () => {
+    if (authLoading) return;
     setAuthError(null);
+    setAuthLoading(true);
     try {
       await signInWithGoogle();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Google Sign-In was cancelled or blocked.';
-      setAuthError(msg);
+      setAuthError(formatAuthError(err));
+    } finally {
+      setAuthLoading(false);
     }
-  }, []);
+  }, [authLoading]);
 
   const signOut = useCallback(async () => {
     setAuthError(null);
@@ -454,6 +469,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (article: Article) => {
       const exists = bookmarks.some((b) => b.articleSlug === article.slug);
       if (user) {
+        if (profileSyncPromiseRef.current) {
+          await profileSyncPromiseRef.current;
+        }
         const docId = article.slug.slice(0, 120);
         const docPath = `users/${user.uid}/bookmarks/${docId}`;
         try {
@@ -518,6 +536,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (quizId: string, quizTitle: string, score: number, totalQuestions: number) => {
       const attemptId = `qa_${Date.now()}`;
       if (user) {
+        if (profileSyncPromiseRef.current) {
+          await profileSyncPromiseRef.current;
+        }
         const docPath = `users/${user.uid}/quizAttempts/${attemptId}`;
         try {
           await setDoc(doc(db, 'users', user.uid, 'quizAttempts', attemptId), {
@@ -582,6 +603,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const safeSvg = svgMarkup.slice(0, 120000);
 
       if (user) {
+        if (profileSyncPromiseRef.current) {
+          await profileSyncPromiseRef.current;
+        }
         const docPath = `users/${user.uid}/svgProjects/${projectId}`;
         try {
           await setDoc(doc(db, 'users', user.uid, 'svgProjects', projectId), {
@@ -888,6 +912,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         authReady,
+        authLoading,
         authError,
         clearAuthError,
         appNotice,

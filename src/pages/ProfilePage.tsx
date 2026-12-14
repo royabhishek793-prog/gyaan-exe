@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bookmark, FileText, Layers, LogIn, LogOut, Trash2, Trophy, UserCheck } from 'lucide-react';
+import { ArrowUpRight, Bookmark, FileText, Layers, Loader2, LogIn, LogOut, Trash2, Trophy, UserCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getDepartmentBySlug } from '../data/departments';
 import { GraphicPatternBand } from '../components/GraphicAccents';
@@ -10,6 +10,7 @@ interface ProfilePageProps {
 export function ProfilePage({ onNavigate }: ProfilePageProps) {
   const {
     user,
+    authLoading,
     signIn,
     signOut,
     bookmarks,
@@ -64,11 +65,12 @@ export function ProfilePage({ onNavigate }: ProfilePageProps) {
             ) : (
               <button
                 type="button"
+                disabled={authLoading}
                 onClick={() => void signIn()}
-                className="zine-lift inline-flex items-center gap-2 px-5 py-3 bg-[#111618] text-[#E9E900] border-2 border-[#111618] zine-shadow-sm text-xs font-display font-bold hover:bg-[#2128B4] hover:text-white transition-colors"
+                className="zine-lift inline-flex items-center gap-2 px-5 py-3 bg-[#111618] text-[#E9E900] border-2 border-[#111618] zine-shadow-sm text-xs font-display font-bold hover:bg-[#2128B4] hover:text-white transition-colors disabled:opacity-60"
               >
-                <LogIn className="w-4 h-4" />
-                <span>Sign in with Google &amp; Sync</span>
+                {authLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
+                <span>{authLoading ? 'Signing in…' : 'Sign in with Google & Sync'}</span>
               </button>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bookmark, Globe, LogIn, LogOut, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Bookmark, Globe, Loader2, LogIn, LogOut, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SUPPORTED_LANGUAGES, UI_COPY } from '../data/i18n';
 import type { LanguageCode } from '../types/editorial';
@@ -12,7 +12,7 @@ interface HeaderProps {
 }
 
 export function Header({ currentPath, onNavigate, onOpenSearch }: HeaderProps) {
-  const { language, setLanguage, theme, toggleTheme, user, signIn, signOut, bookmarks } = useApp();
+  const { language, setLanguage, theme, toggleTheme, user, authLoading, signIn, signOut, bookmarks } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const copy = UI_COPY[language];
 
@@ -173,11 +173,12 @@ export function Header({ currentPath, onNavigate, onOpenSearch }: HeaderProps) {
           ) : (
             <button
               type="button"
+              disabled={authLoading}
               onClick={() => void signIn()}
-              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-display font-semibold bg-[#111618] text-[#E9E900] dark:bg-[#E9E900] dark:text-[#111618] hover:bg-[#2128B4] hover:text-white dark:hover:bg-[#00D6F0] dark:hover:text-[#111618] transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-display font-semibold bg-[#111618] text-[#E9E900] dark:bg-[#E9E900] dark:text-[#111618] hover:bg-[#2128B4] hover:text-white dark:hover:bg-[#00D6F0] dark:hover:text-[#111618] transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
             >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>{copy.labels.signIn}</span>
+              {authLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LogIn className="w-3.5 h-3.5" />}
+              <span>{authLoading ? 'Signing in…' : copy.labels.signIn}</span>
             </button>
           )}
 
@@ -259,14 +260,15 @@ export function Header({ currentPath, onNavigate, onOpenSearch }: HeaderProps) {
               ) : (
                 <button
                   type="button"
+                  disabled={authLoading}
                   onClick={() => {
                     setMobileOpen(false);
                     void signIn();
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-display font-semibold bg-[#111618] text-[#E9E900] dark:bg-[#E9E900] dark:text-[#111618]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-display font-semibold bg-[#111618] text-[#E9E900] dark:bg-[#E9E900] dark:text-[#111618] disabled:opacity-60"
                 >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Sign in with Google</span>
+                  {authLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LogIn className="w-3.5 h-3.5" />}
+                  <span>{authLoading ? 'Signing in…' : 'Sign in with Google'}</span>
                 </button>
               )}
             </div>

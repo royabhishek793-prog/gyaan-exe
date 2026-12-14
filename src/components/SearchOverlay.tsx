@@ -7,6 +7,7 @@ import { getDepartmentBySlug } from '../data/departments';
 import { filterArticles, getArticleInLanguage } from '../utils/editorialLogic';
 import { useApp } from '../context/AppContext';
 import { UI_COPY } from '../data/i18n';
+import { trackSearchQuery } from '../utils/analytics';
 
 interface SearchOverlayProps {
   isOpen: boolean;
@@ -41,6 +42,14 @@ export function SearchOverlay({ isOpen, onClose, onNavigate }: SearchOverlayProp
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen || query.trim().length < 2) return;
+    const timer = window.setTimeout(() => {
+      trackSearchQuery(query, 'overlay');
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, query]);
 
   if (!isOpen) return null;
 

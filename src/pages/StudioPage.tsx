@@ -26,6 +26,7 @@ import { useApp } from '../context/AppContext';
 import type { DepartmentSlug, LanguageCode } from '../types/editorial';
 import type { DriveMemeItem } from '../utils/driveMemeParser';
 import { moveArrayItem } from '../utils/editorialLogic';
+import { trackSvgExport } from '../utils/analytics';
 import { GraphicPatternBand } from '../components/GraphicAccents';
 import { SvgExploded3DStage } from '../components/SvgExploded3DStage';
 import { useAiCapability } from '../hooks/useAiCapability';
@@ -204,6 +205,7 @@ export function StudioPage() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    trackSvgExport(svgTitle);
   };
 
   const handleSaveSvg = async () => {

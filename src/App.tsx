@@ -11,6 +11,7 @@ import { ARTICLES } from './data/articles';
 import { DEPARTMENTS } from './data/departments';
 import { pickRandomArticle } from './utils/editorialLogic';
 import { applyRouteSeoMeta } from './utils/seoMeta';
+import { initEnhancedAnalyticsListeners, trackPageView } from './utils/analytics';
 import type { DepartmentSlug } from './types/editorial';
 import type { StaticPageSlug } from './pages/StaticEditorialPage';
 
@@ -109,6 +110,10 @@ function MagazineShell() {
   }, []);
 
   useEffect(() => {
+    return initEnhancedAnalyticsListeners();
+  }, []);
+
+  useEffect(() => {
     const onRouteEvent = () => {
       setRoute(getCurrentRoute());
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -154,7 +159,8 @@ function MagazineShell() {
 
   useEffect(() => {
     applyRouteSeoMeta(pathname);
-  }, [pathname]);
+    trackPageView(route);
+  }, [pathname, route]);
 
   const handleSurpriseMe = useCallback(() => {
     const currentSlug = pathname.startsWith('/article/')

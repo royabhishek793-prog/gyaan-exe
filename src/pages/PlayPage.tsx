@@ -14,6 +14,7 @@ import {
   TIMELINE_EVENTS,
 } from '../data/play';
 import { scoreQuiz } from '../utils/editorialLogic';
+import { trackQuizComplete } from '../utils/analytics';
 import { useApp } from '../context/AppContext';
 import type { TimelineEvent } from '../types/editorial';
 import { GraphicPatternBand } from '../components/GraphicAccents';
@@ -56,6 +57,7 @@ export function PlayPage({ initialTab = 'quizzes', onNavigate }: PlayPageProps) 
 
   const handleSubmitQuiz = async () => {
     setQuizSubmitted(true);
+    trackQuizComplete(activeQuiz.id, quizResult.correctCount, quizResult.totalQuestions);
     await recordQuizAttempt(
       activeQuiz.id,
       activeQuiz.title,

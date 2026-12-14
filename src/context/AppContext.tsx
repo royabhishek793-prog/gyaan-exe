@@ -33,6 +33,7 @@ import type {
   SvgProjectRecord,
 } from '../types/editorial';
 import { validateDraftInput, validateNewsletterEmail } from '../utils/editorialLogic';
+import { trackLanguageSwitch, trackNewsletterSignup } from '../utils/analytics';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -443,6 +444,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setLanguage = useCallback(
     (lang: LanguageCode) => {
       setLanguageState(lang);
+      trackLanguageSwitch(lang);
       if (user) {
         const profilePath = `users/${user.uid}`;
         void updateDoc(doc(db, 'users', user.uid), {
@@ -858,6 +860,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           reportSyncError(err, OperationType.UPDATE, profilePath, 'Subscribed! Profile sync had a hiccup.');
         }
       }
+      trackNewsletterSignup(language);
       return {
         ok: true,
         message: `Confirmed — ${check.normalized} is on the Sunday GYAAN.exe dispatch.`,

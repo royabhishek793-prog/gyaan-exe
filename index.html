@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GYAAN.exe — Serious topics. Unserious internet.</title>
+    <meta
+      name="description"
+      content="Independent Indian digital knowledge magazine exploring politics, psychology, society, science, culture, authentic memes, and interactive quizzes."
+    />
+    <meta name="theme-color" content="#111618" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="GYAAN.exe" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="alternate icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- OpenGraph Social Card -->
+    <meta property="og:site_name" content="GYAAN.exe" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GYAAN.exe — Serious topics. Unserious internet." />
+    <meta
+      property="og:description"
+      content="Independent Indian digital knowledge magazine exploring politics, psychology, society, science, culture, authentic memes, and interactive quizzes."
+    />
+    <meta property="og:image" content="/og-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GYAAN.exe — Independent Indian Knowledge Magazine featuring Lodhi Art District mural" />
+
+    <!-- Twitter / X Social Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GYAAN.exe — Serious topics. Unserious internet." />
+    <meta
+      name="twitter:description"
+      content="Independent Indian digital knowledge magazine exploring politics, psychology, society, science, culture, authentic memes, and interactive quizzes."
+    />
+    <meta name="twitter:image" content="/og-card.jpg" />
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "NewsMediaOrganization",
+        "name": "GYAAN.exe",
+        "slogan": "Serious topics. Unserious internet.",
+        "description": "Independent Indian digital knowledge magazine exploring politics, psychology, society, science, culture, authentic internet memes, and interactive quizzes.",
+        "logo": "/pwa-512x512.png"
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('gyaan-theme-v3');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#FAF7F0] text-[#111618] dark:bg-[#101216] dark:text-[#F6F3EB] antialiased selection:bg-[#E9E900] selection:text-[#111618]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

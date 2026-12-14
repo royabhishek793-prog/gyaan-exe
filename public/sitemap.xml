@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc><priority>1.0</priority></url>
+  <url><loc>/explore</loc><priority>0.9</priority></url>
+  <url><loc>/department/politics</loc><priority>0.8</priority></url>
+  <url><loc>/department/mind</loc><priority>0.8</priority></url>
+  <url><loc>/department/society</loc><priority>0.8</priority></url>
+  <url><loc>/department/curiosity</loc><priority>0.8</priority></url>
+  <url><loc>/memes</loc><priority>0.8</priority></url>
+  <url><loc>/jokes</loc><priority>0.8</priority></url>
+  <url><loc>/play</loc><priority>0.8</priority></url>
+  <url><loc>/about</loc><priority>0.6</priority></url>
+  <url><loc>/editorial-policy</loc><priority>0.6</priority></url>
+  <url><loc>/contact</loc><priority>0.5</priority></url>
+  <url><loc>/privacy</loc><priority>0.4</priority></url>
+  <url><loc>/article/why-do-political-parties-form-alliances-with-their-rivals</loc><priority>0.9</priority></url>
+  <url><loc>/article/why-is-english-associated-with-social-status-in-india</loc><priority>0.9</priority></url>
+  <url><loc>/article/why-do-we-remember-embarrassing-moments-for-years</loc><priority>0.9</priority></url>
+  <url><loc>/article/the-psychology-of-confirmation-bias</loc><priority>0.9</priority></url>
+  <url><loc>/article/how-did-the-cold-war-shape-todays-world</loc><priority>0.9</priority></url>
+  <url><loc>/article/does-artificial-intelligence-actually-understand-us</loc><priority>0.9</priority></url>
+  <url><loc>/article/why-do-indian-states-sometimes-disagree-with-the-centre</loc><priority>0.9</priority></url>
+  <url><loc>/article/why-is-government-employment-so-desirable-in-india</loc><priority>0.9</priority></url>
+  <url><loc>/article/understanding-the-prisoners-dilemma</loc><priority>0.9</priority></url>
+  <url><loc>/article/understanding-the-indian-constitution</loc><priority>0.9</priority></url>
+  <url><loc>/article/the-evolution-of-political-ideologies</loc><priority>0.9</priority></url>
+  <url><loc>/article/the-psychology-of-human-behaviour</loc><priority>0.9</priority></url>
+  <url><loc>/article/how-artificial-intelligence-is-changing-society</loc><priority>0.9</priority></url>
+</urlset>

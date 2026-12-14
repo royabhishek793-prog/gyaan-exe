@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: gyaan-exe
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: ENABLE_EDITORIAL_AI
+        value: "false"
